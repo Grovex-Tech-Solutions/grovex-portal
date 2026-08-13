@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ffe.grovextech.com/feed.schema.json",
+  "title": "FFE public-safe feed",
+  "description": "Contract for the public technical-portal feed. The sanitizer is authoritative; this schema mirrors it for external tooling and CI validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "metrics", "experiments", "events"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["milestone", "milestone_label", "mode", "delay_minutes", "generated_at", "source_as_of", "source"],
+      "properties": {
+        "milestone": { "type": "string", "pattern": "^M\\d{1,2}$" },
+        "milestone_label": { "type": "string", "maxLength": 48, "pattern": "^[A-Za-z0-9 \\-]{1,48}$" },
+        "mode": { "const": "paper" },
+        "delay_minutes": { "type": "integer", "minimum": 10 },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "source_as_of": { "type": "string", "format": "date-time" },
+        "source": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "metrics": { "type": "array", "maxItems": 24, "items": { "$ref": "#/$defs/metric" } },
+    "experiments": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/experiment" } },
+    "events": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/event" } }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "mode", "display", "series"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+        "label": { "type": "string", "maxLength": 48 },
+        "mode": { "enum": ["PUBLIC", "DELAYED", "SIM", "SHADOW", "MANUAL"] },
+        "display": { "type": "string", "maxLength": 16, "pattern": "^[A-Za-z0-9 ./%+\\-]{1,16}$" },
+        "series": { "type": "array", "maxItems": 64, "items": { "type": "number" } }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "pocket", "gate", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^EXP-\\d{3,4}$" },
+        "title": { "type": "string", "maxLength": 64 },
+        "pocket": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+        "gate": { "type": "string", "maxLength": 48 },
+        "status": { "enum": ["PROMOTE", "TUNE", "KILL", "RUNNING", "QUEUED"] }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ts", "kind", "text", "level"],
+      "properties": {
+        "ts": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$" },
+        "kind": { "enum": ["TRADE", "REGIME", "DEBATE", "RISK", "EXEC", "GATE", "LEARN"] },
+        "text": { "type": "string", "maxLength": 120 },
+        "level": { "enum": ["PROMOTE", "TUNE", "KILL", "ACCENT", "INFO"] }
+      }
+    }
+  }
+}
